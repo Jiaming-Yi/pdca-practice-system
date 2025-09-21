@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级PDCA刻意练习系统</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 6px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .skill-tree {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .skill-node {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .skill-node:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .skill-node.completed {
+            border-color: var(--secondary);
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        }
+
+        .skill-node.in-progress {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        .timer-container {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .timer-display {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 16px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .feedback-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .feedback-item.positive {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .feedback-item.negative {
+            border-left: 4px solid var(--danger);
+        }
+
+        .feedback-item.neutral {
+            border-left: 4px solid var(--accent);
+        }
+
+        .history-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .history-timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -37px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 3px solid var(--surface);
+        }
+
+        .chart-container {
+            height: 300px;
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: var(--primary);
+            color: white;
+            border-radius: 4px;
+            font-size: 0.8em;
+            margin: 2px;
+        }
+
+        .tag.difficulty-1 { background: var(--secondary); }
+        .tag.difficulty-2 { background: var(--accent); }
+        .tag.difficulty-3 { background: var(--danger); }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                flex: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 高级PDCA刻意练习系统</h1>
+            <p>基于科学方法的技能提升与成长追踪平台</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">📊 仪表盘</button>
+            <button class="nav-tab" onclick="showTab('goals')">🎯 目标管理</button>
+            <button class="nav-tab" onclick="showTab('skills')">🌳 技能分解</button>
+            <button class="nav-tab" onclick="showTab('practice')">💪 练习会话</button>
+            <button class="nav-tab" onclick="showTab('feedback')">📝 反馈系统</button>
+            <button class="nav-tab" onclick="showTab('analytics')">📈 数据分析</button>
+            <button class="nav-tab" onclick="showTab('history')">📚 历史记录</button>
+        </div>
+
+        <!-- 仪表盘 -->
+        <div id="dashboard" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📊 学习统计概览</h2>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;">
+                                <th style="padding: 15px; text-align: left; border-radius: 8px 0 0 0;">📈 指标</th>
+                                <th style="padding: 15px; text-align: center;">📊 数值</th>
+                                <th style="padding: 15px; text-align: center;">📝 说明</th>
+                                <th style="padding: 15px; text-align: center; border-radius: 0 8px 0 0;">🎯 状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td style="padding: 15px; font-weight: 600;">💪 总练习次数</td>
+                                <td style="padding: 15px; text-align: center; font-size: 1.5em; color: var(--primary); font-weight: bold;" id="total-sessions">0</td>
+                                <td style="padding: 15px; text-align: center; color: var(--text-light);">完成的PDCA练习会话</td>
+                                <td style="padding: 15px; text-align: center;" id="sessions-status">🌱 起步阶段</td>
+                            </tr>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border);">
+                                <td style="padding: 15px; font-weight: 600;">⏰ 总练习时间</td>
+                                <td style="padding: 15px; text-align: center; font-size: 1.5em; color: var(--secondary); font-weight: bold;" id="total-hours">0h</td>
+                                <td style="padding: 15px; text-align: center; color: var(--text-light);">累计专注练习时长</td>
+                                <td style="padding: 15px; text-align: center;" id="hours-status">⏳ 积累中</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td style="padding: 15px; font-weight: 600;">🎯 活跃目标</td>
+                                <td style="padding: 15px; text-align: center; font-size: 1.5em; color: var(--accent); font-weight: bold;" id="active-goals">0</td>
+                                <td style="padding: 15px; text-align: center; color: var(--text-light);">正在进行的目标数量</td>
+                                <td style="padding: 15px; text-align: center;" id="goals-status">📝 待设定</td>
+                            </tr>
+                            <tr style="background: #f8fafc;">
+                                <td style="padding: 15px; font-weight: 600;">✅ 完成率</td>
+                                <td style="padding: 15px; text-align: center; font-size: 1.5em; color: var(--danger); font-weight: bold;" id="completion-rate">0%</td>
+                                <td style="padding: 15px; text-align: center; color: var(--text-light);">技能单元完成比例</td>
+                                <td style="padding: 15px; text-align: center;" id="completion-status">🚀 努力中</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📈 近期进展</h2>
+                </div>
+                <div class="chart-container">
+                    <p>进展图表将在这里显示（需要练习数据）</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🎯 当前目标</h2>
+                    <button class="btn btn-primary" onclick="showTab('goals')">管理目标</button>
+                </div>
+                <div id="current-goals">
+                    <p class="text-center">暂无活跃目标，<a href="#" onclick="showTab('goals')">创建第一个目标</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 目标管理 -->
+        <div id="goals" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🎯 SMART目标设定</h2>
+                    <button class="btn btn-primary" onclick="openModal('goal-modal')">新建目标</button>
+                </div>
+                <div id="goals-list">
+                    <!-- 目标列表 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 技能分解 -->
+        <div id="skills" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🌳 技能树分解</h2>
+                    <button class="btn btn-primary" onclick="openModal('skill-modal')">添加技能</button>
+                </div>
+                <div class="skill-tree" id="skill-tree">
+                    <!-- 技能树 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 练习会话 -->
+        <div id="practice" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">💪 PDCA练习会话</h2>
+                </div>
+                <form id="practice-form">
+                    <div class="form-grid">
+                        <div>
+                            <h3>📋 P (Plan) - 计划</h3>
+                            <div class="form-group">
+                                <label class="form-label">选择目标</label>
+                                <select class="form-select" id="practice-goal" required>
+                                    <option value="">选择一个目标</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">选择技能</label>
+                                <select class="form-select" id="practice-skill" required>
+                                    <option value="">选择一个技能</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">本次练习具体目标</label>
+                                <textarea class="form-textarea" id="session-objective" required placeholder="具体、可衡量的目标..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">预期难度</label>
+                                <select class="form-select" id="expected-difficulty">
+                                    <option value="1">简单 (舒适区)</option>
+                                    <option value="2" selected>适中 (学习区)</option>
+                                    <option value="3">困难 (挑战区)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3>⚡ D (Do) - 执行</h3>
+                            <div class="timer-container">
+                                <div class="timer-display" id="timer-display">25:00</div>
+                                <div class="timer-controls">
+                                    <button type="button" class="btn btn-primary" id="start-timer">开始</button>
+                                    <button type="button" class="btn btn-secondary" id="pause-timer">暂停</button>
+                                    <button type="button" class="btn btn-accent" id="reset-timer">重置</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">执行记录</label>
+                                <textarea class="form-textarea" id="execution-notes" placeholder="记录执行过程中的发现、问题、突破..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div>
+                            <h3>🔍 C (Check) - 检查</h3>
+                            <div class="form-group">
+                                <label class="form-label">表现评分 (1-10)</label>
+                                <input type="range" class="form-input" id="performance-score" min="1" max="10" value="5">
+                                <div style="text-align: center; margin-top: 5px;">
+                                    <span id="score-display">5</span>/10
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">做得好的地方</label>
+                                <textarea class="form-textarea" id="positive-feedback" required placeholder="具体描述表现良好的方面..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">需要改进的地方</label>
+                                <textarea class="form-textarea" id="improvement-areas" required placeholder="识别具体的改进点..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">关键洞察</label>
+                                <textarea class="form-textarea" id="key-insights" placeholder="本次练习的重要发现或领悟..."></textarea>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3>🛠️ A (Act) - 行动</h3>
+                            <div class="form-group">
+                                <label class="form-label">下次改进重点</label>
+                                <textarea class="form-textarea" id="next-focus" required placeholder="基于本次反馈，下次练习要重点改进什么..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">调整策略</label>
+                                <textarea class="form-textarea" id="strategy-adjustment" placeholder="练习方法或策略需要如何调整..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">资源需求</label>
+                                <textarea class="form-textarea" id="resource-needs" placeholder="需要额外的资源、工具或帮助..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+                        完成练习会话
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 反馈系统 -->
+        <div id="feedback" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📝 多维度反馈系统</h2>
+                </div>
+                <div id="feedback-summary">
+                    <p>完成练习会话后，反馈分析将在这里显示</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据分析 -->
+        <div id="analytics" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📈 学习分析</h2>
+                </div>
+                <div class="chart-container">
+                    <p>数据分析图表将在这里显示</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史记录 -->
+        <div id="history" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📚 练习历史</h2>
+                </div>
+                <div class="history-timeline" id="history-timeline">
+                    <p>暂无练习记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 目标创建模态框 -->
+    <div id="goal-modal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>🎯 创建SMART目标</h3>
+                <button class="close-btn" onclick="closeModal('goal-modal')">&times;</button>
+            </div>
+            <div style="background: #f0f9ff; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9em;">
+                <strong>💡 SMART原则提醒：</strong><br>
+                <strong>S</strong>pecific (具体) | <strong>M</strong>easurable (可衡量) | <strong>A</strong>chievable (可达成) | <strong>R</strong>elevant (相关) | <strong>T</strong>ime-bound (有时限)
+            </div>
+            <form id="goal-form">
+                <div class="form-group">
+                    <label class="form-label">📝 目标名称</label>
+                    <input type="text" class="form-input" id="goal-name" required placeholder="例如：掌握Python数据分析">
+                    <small style="color: var(--text-light); margin-top: 4px; display: block;">给你的目标起一个简洁明了的名字</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">🎯 具体描述 (Specific)</label>
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-weight: 600; color: var(--primary); margin-bottom: 5px; display: block;">我要学会什么？</label>
+                            <input type="text" class="form-input" id="goal-what" placeholder="例如：Python数据分析" style="margin-bottom: 8px;">
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-weight: 600; color: var(--primary); margin-bottom: 5px; display: block;">包含哪些具体技能？</label>
+                            <input type="text" class="form-input" id="goal-skills" placeholder="例如：数据清洗、可视化、统计分析" style="margin-bottom: 8px;">
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-weight: 600; color: var(--primary); margin-bottom: 5px; display: block;">最终要达到什么水平？</label>
+                            <input type="text" class="form-input" id="goal-level" placeholder="例如：能独立完成从原始数据到洞察报告的全流程" style="margin-bottom: 8px;">
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: var(--primary); margin-bottom: 5px; display: block;">为什么这个目标重要？</label>
+                            <input type="text" class="form-input" id="goal-why" placeholder="例如：提升工作效率，增强数据驱动决策能力">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">📊 衡量标准 (Measurable)</label>
+                    <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: var(--secondary); color: white;">
+                                    <th style="padding: 10px; text-align: left; border-radius: 4px 0 0 4px;">标准类型</th>
+                                    <th style="padding: 10px; text-align: left; border-radius: 0 4px 4px 0;">具体指标</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 10px; font-weight: 600; background: #dcfce7; border-bottom: 1px solid #a3e635;">⏱️ 时间标准</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #a3e635;">
+                                        <input type="text" class="form-input" id="goal-time" placeholder="例如：2小时内完成一个完整分析" style="border: none; background: transparent;">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; font-weight: 600; background: #dcfce7; border-bottom: 1px solid #a3e635;">📊 数量标准</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #a3e635;">
+                                        <input type="text" class="form-input" id="goal-quantity" placeholder="例如：处理1000+行数据，制作3种图表" style="border: none; background: transparent;">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; font-weight: 600; background: #dcfce7; border-bottom: 1px solid #a3e635;">✨ 质量标准</td>
+                                    <td style="padding: 10px; border-bottom: 1px solid #a3e635;">
+                                        <input type="text" class="form-input" id="goal-quality" placeholder="例如：准确率达95%，报告逻辑清晰" style="border: none; background: transparent;">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; font-weight: 600; background: #dcfce7;">🎯 成果标准</td>
+                                    <td style="padding: 10px;">
+                                        <input type="text" class="form-input" id="goal-outcome" placeholder="例如：能独立撰写数据洞察报告" style="border: none; background: transparent;">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">✅ 可达成性 (Achievable)</label>
+                    <div style="background: #fff7ed; padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="margin-bottom: 15px;">
+                            <label style="font-weight: 600; color: var(--accent); margin-bottom: 5px; display: block;">现有基础</label>
+                            <input type="text" class="form-input" id="goal-foundation" placeholder="例如：有编程基础，了解Excel数据处理">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="font-weight: 600; color: var(--accent); margin-bottom: 5px; display: block;">可投入时间</label>
+                            <input type="text" class="form-input" id="goal-time-commitment" placeholder="例如：每周10小时，工作日晚上2小时">
+                        </div>
+                        
+                        <!-- 学习资源表格 -->
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <label style="font-weight: 600; color: var(--accent);">📚 学习资源</label>
+                                <button type="button" class="btn btn-accent" style="padding: 4px 8px; font-size: 0.8em;" onclick="addResourceRow('learning')">+ 添加资源</button>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table id="learning-resources-table" style="width: 100%; border-collapse: collapse; background: white; border-radius: 6px; overflow: hidden;">
+                                    <thead>
+                                        <tr style="background: var(--accent); color: white;">
+                                            <th style="padding: 8px; text-align: left; width: 30%;">资源类型</th>
+                                            <th style="padding: 8px; text-align: left; width: 60%;">资源内容</th>
+                                            <th style="padding: 8px; text-align: center; width: 10%;">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                                                <select class="form-select" style="border: none; background: transparent; font-size: 0.9em;">
+                                                    <option value="course">📖 在线课程</option>
+                                                    <option value="book">📚 书籍资料</option>
+                                                    <option value="video">🎥 视频教程</option>
+                                                    <option value="project">💻 实践项目</option>
+                                                    <option value="mentor">👨‍🏫 导师指导</option>
+                                                    <option value="document">📄 文档资料</option>
+                                                    <option value="tool">🛠️ 工具软件</option>
+                                                </select>
+                                            </td>
+                                            <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                                                <div style="display: flex; gap: 5px; align-items: center;">
+                                                    <input type="text" placeholder="输入资源名称或描述" style="flex: 1; border: none; background: transparent; font-size: 0.9em;">
+                                                    <input type="url" placeholder="链接地址" style="flex: 1; border: none; background: transparent; font-size: 0.9em;">
+                                                    <input type="file" style="display: none;" accept=".pdf,.doc,.docx,.jpg,.png,.gif">
+                                                    <button type="button" onclick="this.previousElementSibling.click()" style="background: none; border: none; color: var(--accent); cursor: pointer;">📎</button>
+                                                </div>
+                                            </td>
+                                            <td style="padding: 8px; text-align: center; border-bottom: 1px solid #e0e0e0;">
+                                                <button type="button" onclick="removeResourceRow(this)" style="background: none; border: none; color: var(--danger); cursor: pointer;">🗑️</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 外部支持表格 -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <label style="font-weight: 600; color: var(--accent);">🤝 外部支持</label>
+                                <button type="button" class="btn btn-accent" style="padding: 4px 8px; font-size: 0.8em;" onclick="addResourceRow('support')">+ 添加支持</button>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table id="support-resources-table" style="width: 100%; border-collapse: collapse; background: white; border-radius: 6px; overflow: hidden;">
+                                    <thead>
+                                        <tr style="background: #be185d; color: white;">
+                                            <th style="padding: 8px; text-align: left; width: 30%;">支持类型</th>
+                                            <th style="padding: 8px; text-align: left; width: 60%;">支持内容</th>
+                                            <th style="padding: 8px; text-align: center; width: 10%;">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                                                <select class="form-select" style="border: none; background: transparent; font-size: 0.9em;">
+                                                    <option value="colleague">👥 同事协助</option>
+                                                    <option value="group">🤝 学习小组</option>
+                                                    <option value="training">🏢 公司培训</option>
+                                                    <option value="community">🌐 在线社区</option>
+                                                    <option value="coach">🎯 教练指导</option>
+                                                    <option value="family">👨‍👩‍👧‍👦 家庭支持</option>
+                                                    <option value="other">🔧 其他支持</option>
+                                                </select>
+                                            </td>
+                                            <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                                                <div style="display: flex; gap: 5px; align-items: center;">
+                                                    <input type="text" placeholder="描述具体的支持内容" style="flex: 1; border: none; background: transparent; font-size: 0.9em;">
+                                                    <input type="text" placeholder="联系方式或链接" style="flex: 1; border: none; background: transparent; font-size: 0.9em;">
+                                                    <input type="file" style="display: none;" accept=".pdf,.doc,.docx,.jpg,.png,.gif">
+                                                    <button type="button" onclick="this.previousElementSibling.click()" style="background: none; border: none; color: #be185d; cursor: pointer;">📎</button>
+                                                </div>
+                                            </td>
+                                            <td style="padding: 8px; text-align: center; border-bottom: 1px solid #e0e0e0;">
+                                                <button type="button" onclick="removeResourceRow(this)" style="background: none; border: none; color: var(--danger); cursor: pointer;">🗑️</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🎪 相关性 (Relevant)</label>
+                    <div style="background: #fdf2f8; padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-weight: 600; color: #be185d; margin-bottom: 5px; display: block;">对职业发展的价值</label>
+                            <input type="text" class="form-input" id="goal-career-value" placeholder="例如：提升数据分析能力，获得更好职位机会" style="margin-bottom: 8px;">
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-weight: 600; color: #be185d; margin-bottom: 5px; display: block;">解决的实际问题</label>
+                            <input type="text" class="form-input" id="goal-problem-solving" placeholder="例如：提高工作效率，做出更好的数据驱动决策" style="margin-bottom: 8px;">
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-weight: 600; color: #be185d; margin-bottom: 5px; display: block;">与长期目标的关系</label>
+                            <input type="text" class="form-input" id="goal-long-term" placeholder="例如：成为数据分析专家，转型到数据科学领域" style="margin-bottom: 8px;">
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: #be185d; margin-bottom: 5px; display: block;">为什么是现在</label>
+                            <input type="text" class="form-input" id="goal-timing" placeholder="例如：公司正在数字化转型，需要这项技能">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">⏰ 截止日期 (Time-bound)</label>
+                    <input type="date" class="form-input" id="goal-deadline" required>
+                    <small style="color: var(--text-light); margin-top: 4px; display: block;">
+                        设定一个具体的完成日期，建议根据目标复杂度给出合理的时间框架
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🔥 优先级</label>
+                    <select class="form-select" id="goal-priority">
+                        <option value="high">🔴 高优先级 - 紧急且重要</option>
+                        <option value="medium" selected>🟡 中优先级 - 重要但不紧急</option>
+                        <option value="low">🟢 低优先级 - 有时间再做</option>
+                    </select>
+                    <small style="color: var(--text-light); margin-top: 4px; display: block;">
+                        根据目标的紧迫性和重要性选择优先级
+                    </small>
+                </div>
+
+                <div style="background: #fef3c7; padding: 12px; border-radius: 8px; margin: 20px 0; font-size: 0.9em;">
+                    <strong>💡 提示：</strong> 一个好的SMART目标应该让任何人读了都能清楚地知道你要做什么、如何衡量成功、什么时候完成。
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">🎯 创建目标</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 技能添加模态框 -->
+    <div id="skill-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加技能单元</h3>
+                <button class="close-btn" onclick="closeModal('skill-modal')">&times;</button>
+            </div>
+            <form id="skill-form">
+                <div class="form-group">
+                    <label class="form-label">技能名称</label>
+                    <input type="text" class="form-input" id="skill-name" required placeholder="例如：Pandas数据清洗">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">所属目标</label>
+                    <select class="form-select" id="skill-goal" required>
+                        <option value="">选择目标</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">难度等级</label>
+                    <select class="form-select" id="skill-difficulty">
+                        <option value="1">初级</option>
+                        <option value="2" selected>中级</option>
+                        <option value="3">高级</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">预估练习次数</label>
+                    <input type="number" class="form-input" id="skill-sessions" min="1" value="5">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">技能描述</label>
+                    <textarea class="form-textarea" id="skill-description" placeholder="描述这个技能单元的具体内容..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">添加技能</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态管理
+        const AppState = {
+            goals: JSON.parse(localStorage.getItem('pdca-goals') || '[]'),
+            skills: JSON.parse(localStorage.getItem('pdca-skills') || '[]'),
+            sessions: JSON.parse(localStorage.getItem('pdca-sessions') || '[]'),
+            timer: null,
+            timerSeconds: 25 * 60,
+            isTimerRunning: false
+        };
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            updateDashboard();
+            renderGoals();
+            renderSkills();
+            updateFormSelects();
+        });
+
+        function initializeApp() {
+            // 初始化计时器显示
+            updateTimerDisplay();
+            
+            // 绑定事件监听器
+            document.getElementById('start-timer').addEventListener('click', startTimer);
+            document.getElementById('pause-timer').addEventListener('click', pauseTimer);
+            document.getElementById('reset-timer').addEventListener('click', resetTimer);
+            
+            // 表单提交事件
+            document.getElementById('goal-form').addEventListener('submit', handleGoalSubmit);
+            document.getElementById('skill-form').addEventListener('submit', handleSkillSubmit);
+            document.getElementById('practice-form').addEventListener('submit', handlePracticeSubmit);
+            
+            // 评分滑块事件
+            document.getElementById('performance-score').addEventListener('input', function() {
+                document.getElementById('score-display').textContent = this.value;
+            });
+        }
+
+        // 标签页切换
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 模态框管理
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // 计时器功能
+        function startTimer() {
+            if (!AppState.isTimerRunning) {
+                AppState.isTimerRunning = true;
+                AppState.timer = setInterval(() => {
+                    if (AppState.timerSeconds > 0) {
+                        AppState.timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        pauseTimer();
+                        alert('🎉 专注时间结束！');
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            AppState.isTimerRunning = false;
+            if (AppState.timer) {
+                clearInterval(AppState.timer);
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            AppState.timerSeconds = 25 * 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(AppState.timerSeconds / 60);
+            const seconds = AppState.timerSeconds % 60;
+            document.getElementById('timer-display').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // 目标管理
+        function handleGoalSubmit(e) {
+            e.preventDefault();
+            
+            // 组合具体描述
+            const specific = [
+                document.getElementById('goal-what').value,
+                document.getElementById('goal-skills').value,
+                document.getElementById('goal-level').value,
+                document.getElementById('goal-why').value
+            ].filter(v => v.trim()).join(' | ');
+
+            // 组合衡量标准
+            const measurable = [
+                document.getElementById('goal-time').value,
+                document.getElementById('goal-quantity').value,
+                document.getElementById('goal-quality').value,
+                document.getElementById('goal-outcome').value
+            ].filter(v => v.trim()).join(' | ');
+
+            // 收集资源数据
+            const learningResources = collectResourceData('learning-resources-table');
+            const supportResources = collectResourceData('support-resources-table');
+            
+            // 组合可达成性
+            const achievable = [
+                '现有基础: ' + document.getElementById('goal-foundation').value,
+                '可投入时间: ' + document.getElementById('goal-time-commitment').value,
+                '学习资源: ' + learningResources.length + '项',
+                '外部支持: ' + supportResources.length + '项'
+            ].filter(v => v.includes(': ') && v.split(': ')[1].trim()).join(' | ');
+
+            // 组合相关性
+            const relevant = [
+                document.getElementById('goal-career-value').value,
+                document.getElementById('goal-problem-solving').value,
+                document.getElementById('goal-long-term').value,
+                document.getElementById('goal-timing').value
+            ].filter(v => v.trim()).join(' | ');
+
+            const goal = {
+                id: Date.now(),
+                name: document.getElementById('goal-name').value,
+                specific: specific,
+                measurable: measurable,
+                achievable: achievable,
+                relevant: relevant,
+                deadline: document.getElementById('goal-deadline').value,
+                priority: document.getElementById('goal-priority').value,
+                status: 'active',
+                createdAt: new Date().toISOString(),
+                progress: 0,
+                // 保存详细字段用于编辑
+                details: {
+                    what: document.getElementById('goal-what').value,
+                    skills: document.getElementById('goal-skills').value,
+                    level: document.getElementById('goal-level').value,
+                    why: document.getElementById('goal-why').value,
+                    time: document.getElementById('goal-time').value,
+                    quantity: document.getElementById('goal-quantity').value,
+                    quality: document.getElementById('goal-quality').value,
+                    outcome: document.getElementById('goal-outcome').value,
+                    foundation: document.getElementById('goal-foundation').value,
+                    timeCommitment: document.getElementById('goal-time-commitment').value,
+                    learningResources: learningResources,
+                    supportResources: supportResources,
+                    careerValue: document.getElementById('goal-career-value').value,
+                    problemSolving: document.getElementById('goal-problem-solving').value,
+                    longTerm: document.getElementById('goal-long-term').value,
+                    timing: document.getElementById('goal-timing').value
+                }
+            };
+
+            AppState.goals.push(goal);
+            saveData('pdca-goals', AppState.goals);
+            
+            renderGoals();
+            updateDashboard();
+            updateFormSelects();
+            closeModal('goal-modal');
+            document.getElementById('goal-form').reset();
+            
+            alert('🎉 SMART目标创建成功！');
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goals-list');
+            const currentGoalsContainer = document.getElementById('current-goals');
+            
+            if (AppState.goals.length === 0) {
+                container.innerHTML = '<p class="text-center">暂无目标，点击"新建目标"开始</p>';
+                currentGoalsContainer.innerHTML = '<p class="text-center">暂无活跃目标，<a href="#" onclick="showTab(\'goals\')">创建第一个目标</a></p>';
+                return;
+            }
+
+            const activeGoals = AppState.goals.filter(g => g.status === 'active');
+            
+            container.innerHTML = AppState.goals.map(goal => `
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">${goal.name}</h3>
+                        <span class="tag ${goal.priority === 'high' ? 'difficulty-3' : goal.priority === 'medium' ? 'difficulty-2' : 'difficulty-1'}">
+                            ${goal.priority === 'high' ? '🔴 高优先级' : goal.priority === 'medium' ? '🟡 中优先级' : '🟢 低优先级'}
+                        </span>
+                    </div>
+                    
+                    <div style="background: #f8fafc; padding: 12px; border-radius: 6px; margin-bottom: 12px;">
+                        <p style="margin: 0 0 8px 0;"><strong>🎯 具体目标：</strong>${goal.specific}</p>
+                        <p style="margin: 0 0 8px 0;"><strong>📊 衡量标准：</strong>${goal.measurable}</p>
+                        ${goal.achievable ? `<p style="margin: 0 0 8px 0;"><strong>✅ 可达成性：</strong>${goal.achievable}</p>` : ''}
+                        
+                        ${goal.details && goal.details.learningResources && goal.details.learningResources.length > 0 ? `
+                        <div style="margin: 8px 0;">
+                            <strong>📚 学习资源：</strong>
+                            <div style="margin-left: 20px; font-size: 0.9em;">
+                                ${goal.details.learningResources.map(res => `
+                                    <div style="margin: 4px 0;">
+                                        ${res.typeText}: ${res.description}
+                                        ${res.link ? ` (<a href="${res.link}" target="_blank" style="color: var(--primary);">链接</a>)` : ''}
+                                        ${res.hasFile ? ` 📎 ${res.fileName}` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${goal.details && goal.details.supportResources && goal.details.supportResources.length > 0 ? `
+                        <div style="margin: 8px 0;">
+                            <strong>🤝 外部支持：</strong>
+                            <div style="margin-left: 20px; font-size: 0.9em;">
+                                ${goal.details.supportResources.map(res => `
+                                    <div style="margin: 4px 0;">
+                                        ${res.typeText}: ${res.description}
+                                        ${res.link ? ` (${res.link})` : ''}
+                                        ${res.hasFile ? ` 📎 ${res.fileName}` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${goal.relevant ? `<p style="margin: 0 0 8px 0;"><strong>🎪 相关性：</strong>${goal.relevant}</p>` : ''}
+                        <p style="margin: 0;"><strong>⏰ 截止日期：</strong>${new Date(goal.deadline).toLocaleDateString()}</p>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${goal.progress}%"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                        <span>${goal.progress}% 完成</span>
+                        <small style="color: var(--text-light);">创建于 ${new Date(goal.createdAt).toLocaleDateString()}</small>
+                    </div>
+                </div>
+            `).join('');
+
+            currentGoalsContainer.innerHTML = activeGoals.slice(0, 3).map(goal => `
+                <div style="margin-bottom: 12px; padding: 12px; background: #f8fafc; border-radius: 8px;">
+                    <strong>${goal.name}</strong>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${goal.progress}%"></div>
+                    </div>
+                </div>
+            `).join('') || '<p class="text-center">暂无活跃目标</p>';
+        }
+
+        // 技能管理
+        function handleSkillSubmit(e) {
+            e.preventDefault();
+            
+            const skill = {
+                id: Date.now(),
+                name: document.getElementById('skill-name').value,
+                goalId: document.getElementById('skill-goal').value,
+                difficulty: parseInt(document.getElementById('skill-difficulty').value),
+                estimatedSessions: parseInt(document.getElementById('skill-sessions').value),
+                description: document.getElementById('skill-description').value,
+                status: 'not-started',
+                completedSessions: 0,
+                createdAt: new Date().toISOString()
+            };
+
+            AppState.skills.push(skill);
+            saveData('pdca-skills', AppState.skills);
+            
+            renderSkills();
+            updateFormSelects();
+            closeModal('skill-modal');
+            document.getElementById('skill-form').reset();
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skill-tree');
+            
+            if (AppState.skills.length === 0) {
+                container.innerHTML = '<p class="text-center">暂无技能单元，点击"添加技能"开始分解</p>';
+                return;
+            }
+
+            // 按目标分组技能
+            const skillsByGoal = {};
+            AppState.skills.forEach(skill => {
+                const goalId = skill.goalId || 'ungrouped';
+                if (!skillsByGoal[goalId]) {
+                    skillsByGoal[goalId] = [];
+                }
+                skillsByGoal[goalId].push(skill);
+            });
+
+            let html = '<div style="overflow-x: auto;">';
+            
+            Object.keys(skillsByGoal).forEach(goalId => {
+                const goal = AppState.goals.find(g => g.id == goalId);
+                const goalName = goal ? goal.name : '未分组技能';
+                const skills = skillsByGoal[goalId];
+                
+                html += `
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">🎯 ${goalName}</h3>
+                        <table style="width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow);">
+                            <thead>
+                                <tr style="background: var(--primary); color: white;">
+                                    <th style="padding: 12px; text-align: left; width: 25%;">技能名称</th>
+                                    <th style="padding: 12px; text-align: left; width: 30%;">描述</th>
+                                    <th style="padding: 12px; text-align: center; width: 10%;">难度</th>
+                                    <th style="padding: 12px; text-align: center; width: 15%;">进度</th>
+                                    <th style="padding: 12px; text-align: center; width: 10%;">状态</th>
+                                    <th style="padding: 12px; text-align: center; width: 10%;">练习次数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                skills.forEach((skill, index) => {
+                    const progress = skill.estimatedSessions > 0 ? (skill.completedSessions / skill.estimatedSessions) * 100 : 0;
+                    const statusColor = skill.status === 'completed' ? '#10b981' : skill.status === 'in-progress' ? '#f59e0b' : '#64748b';
+                    const statusText = skill.status === 'completed' ? '✅ 已完成' : skill.status === 'in-progress' ? '🔄 进行中' : '⏸️ 未开始';
+                    const difficultyColor = skill.difficulty === 1 ? '#10b981' : skill.difficulty === 2 ? '#f59e0b' : '#ef4444';
+                    const difficultyText = skill.difficulty === 1 ? '🟢 初级' : skill.difficulty === 2 ? '🟡 中级' : '🔴 高级';
+                    
+                    html += `
+                        <tr style="border-bottom: 1px solid var(--border); ${index % 2 === 0 ? 'background: #f8fafc;' : ''}">
+                            <td style="padding: 12px; font-weight: 600;">${skill.name}</td>
+                            <td style="padding: 12px; color: var(--text-light);">${skill.description || '无描述'}</td>
+                            <td style="padding: 12px; text-align: center;">
+                                <span style="color: ${difficultyColor}; font-weight: 600;">${difficultyText}</span>
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                <div style="background: #e2e8f0; border-radius: 10px; height: 8px; margin-bottom: 4px;">
+                                    <div style="background: ${statusColor}; height: 100%; border-radius: 10px; width: ${progress}%; transition: width 0.3s ease;"></div>
+                                </div>
+                                <small>${Math.round(progress)}%</small>
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                <span style="color: ${statusColor}; font-weight: 600;">${statusText}</span>
+                            </td>
+                            <td style="padding: 12px; text-align: center; font-weight: 600;">
+                                ${skill.completedSessions}/${skill.estimatedSessions}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // 练习会话处理
+        function handlePracticeSubmit(e) {
+            e.preventDefault();
+            
+            const session = {
+                id: Date.now(),
+                goalId: document.getElementById('practice-goal').value,
+                skillId: document.getElementById('practice-skill').value,
+                objective: document.getElementById('session-objective').value,
+                expectedDifficulty: parseInt(document.getElementById('expected-difficulty').value),
+                executionNotes: document.getElementById('execution-notes').value,
+                performanceScore: parseInt(document.getElementById('performance-score').value),
+                positiveFeedback: document.getElementById('positive-feedback').value,
+                improvementAreas: document.getElementById('improvement-areas').value,
+                keyInsights: document.getElementById('key-insights').value,
+                nextFocus: document.getElementById('next-focus').value,
+                strategyAdjustment: document.getElementById('strategy-adjustment').value,
+                resourceNeeds: document.getElementById('resource-needs').value,
+                duration: (25 * 60) - AppState.timerSeconds,
+                timestamp: new Date().toISOString()
+            };
+
+            AppState.sessions.push(session);
+            saveData('pdca-sessions', AppState.sessions);
+            
+            // 更新技能进度
+            updateSkillProgress(session.skillId);
+            
+            // 重置表单和计时器
+            document.getElementById('practice-form').reset();
+            resetTimer();
+            
+            // 更新显示
+            updateDashboard();
+            renderHistory();
+            
+            alert('✅ 练习会话已保存！');
+            showTab('history');
+        }
+
+        function updateSkillProgress(skillId) {
+            const skill = AppState.skills.find(s => s.id == skillId);
+            if (skill) {
+                skill.completedSessions++;
+                if (skill.completedSessions >= skill.estimatedSessions) {
+                    skill.status = 'completed';
+                } else if (skill.completedSessions > 0) {
+                    skill.status = 'in-progress';
+                }
+                saveData('pdca-skills', AppState.skills);
+                renderSkills();
+            }
+        }
+
+        // 更新表单选择器
+        function updateFormSelects() {
+            // 更新目标选择器
+            const goalSelects = ['practice-goal', 'skill-goal'];
+            goalSelects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">选择目标</option>' + 
+                    AppState.goals.filter(g => g.status === 'active').map(goal => 
+                        `<option value="${goal.id}">${goal.name}</option>`
+                    ).join('');
+            });
+
+            // 更新技能选择器
+            const skillSelect = document.getElementById('practice-skill');
+            skillSelect.innerHTML = '<option value="">选择技能</option>' + 
+                AppState.skills.filter(s => s.status !== 'completed').map(skill => 
+                    `<option value="${skill.id}">${skill.name}</option>`
+                ).join('');
+        }
+
+        // 更新仪表盘
+        function updateDashboard() {
+            const totalSessions = AppState.sessions.length;
+            const totalMinutes = AppState.sessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+            const totalHours = Math.floor(totalMinutes / 3600);
+            const activeGoals = AppState.goals.filter(g => g.status === 'active').length;
+            const completedSkills = AppState.skills.filter(s => s.status === 'completed').length;
+            const totalSkills = AppState.skills.length;
+            const completionRate = totalSkills > 0 ? Math.round((completedSkills / totalSkills) * 100) : 0;
+
+            // 更新数值
+            document.getElementById('total-sessions').textContent = totalSessions;
+            document.getElementById('total-hours').textContent = totalHours + 'h';
+            document.getElementById('active-goals').textContent = activeGoals;
+            document.getElementById('completion-rate').textContent = completionRate + '%';
+
+            // 更新状态描述
+            document.getElementById('sessions-status').textContent = 
+                totalSessions >= 50 ? '🏆 练习达人' : 
+                totalSessions >= 20 ? '💪 持续精进' : 
+                totalSessions >= 10 ? '🚀 进步明显' : 
+                totalSessions >= 5 ? '🌱 稳步成长' : '🌱 起步阶段';
+
+            document.getElementById('hours-status').textContent = 
+                totalHours >= 100 ? '🏆 时间大师' : 
+                totalHours >= 50 ? '💪 坚持不懈' : 
+                totalHours >= 20 ? '🚀 努力积累' : 
+                totalHours >= 10 ? '⏳ 持续投入' : '⏳ 积累中';
+
+            document.getElementById('goals-status').textContent = 
+                activeGoals >= 5 ? '🎯 目标丰富' : 
+                activeGoals >= 3 ? '📋 规划完善' : 
+                activeGoals >= 1 ? '🎯 目标明确' : '📝 待设定';
+
+            document.getElementById('completion-status').textContent = 
+                completionRate >= 80 ? '🏆 接近完美' : 
+                completionRate >= 60 ? '💪 表现优秀' : 
+                completionRate >= 40 ? '🚀 稳步前进' : 
+                completionRate >= 20 ? '🌱 持续努力' : '🚀 努力中';
+        }
+
+        // 渲染历史记录
+        function renderHistory() {
+            const container = document.getElementById('history-timeline');
+            
+            if (AppState.sessions.length === 0) {
+                container.innerHTML = '<p>暂无练习记录</p>';
+                return;
+            }
+
+            container.innerHTML = AppState.sessions
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .map(session => {
+                    const goal = AppState.goals.find(g => g.id == session.goalId);
+                    const skill = AppState.skills.find(s => s.id == session.skillId);
+                    
+                    return `
+                        <div class="timeline-item">
+                            <h4>${skill ? skill.name : '未知技能'}</h4>
+                            <p class="text-light">${new Date(session.timestamp).toLocaleString()}</p>
+                            <p><strong>目标：</strong>${goal ? goal.name : '未知目标'}</p>
+                            <p><strong>练习目标：</strong>${session.objective}</p>
+                            <p><strong>表现评分：</strong>${session.performanceScore}/10</p>
+                            <p><strong>关键洞察：</strong>${session.keyInsights || '无'}</p>
+                            <p><strong>下次改进重点：</strong>${session.nextFocus}</p>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // 数据持久化
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // 资源表格管理函数
+        function addResourceRow(type) {
+            const tableId = type === 'learning' ? 'learning-resources-table' : 'support-resources-table';
+            const table = document.getElementById(tableId);
+            const tbody = table.querySelector('tbody');
+            
+            const newRow = document.createElement('tr');
+            
+            if (type === 'learning') {
+                newRow.innerHTML = `
+                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                        <select class="form-select" style="border: none; background: transparent; font-size: 0.9em;">
+                            <option value="course">📖 在线课程</option>
+                            <option value="book">📚 书籍资料</option>
+                            <option value="video">🎥 视频教程</option>
+                            <option value="project">💻 实践项目</option>
+                            <option value="mentor">👨‍🏫 导师指导</option>
+                            <option value="document">📄 文档资料</option>
+                            <option value="tool">🛠️ 工具软件</option>
+                        </select>
+                    </td>
+                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                        <div style="display: flex; gap: 5px; align-items: center;">
+                            <input type="text" placeholder="输入资源名称或描述" style="flex: 1; border: none; background: transparent; font-size: 0.9em;">
+                            <input type="url" placeholder="链接地址" style="flex: 1; border: none; background: transparent; font-size: 0.9em;">
+                            <input type="file" style="display: none;" accept=".pdf,.doc,.docx,.jpg,.png,.gif">
+                            <button type="button" onclick="this.previousElementSibling.click()" style="background: none; border: none; color: var(--accent); cursor: pointer;">📎</button>
+                        </div>
+                    </td>
+                    <td style="padding: 8px; text-align: center; border-bottom: 1px solid #e0e0e0;">
+                        <button type="button" onclick="removeResourceRow(this)" style="background: none; border: none; color: var(--danger); cursor: pointer;">🗑️</button>
+                    </td>
+                `;
+            } else {
+                newRow.innerHTML = `
+                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                        <select class="form-select" style="border: none; background: transparent; font-size: 0.9em;">
+                            <option value="colleague">👥 同事协助</option>
+                            <option value="group">🤝 学习小组</option>
+                            <option value="training">🏢 公司培训</option>
+                            <option value="community">🌐 在线社区</option>
+                            <option value="coach">🎯 教练指导</option>
+                            <option value="family">👨‍👩‍👧‍👦 家庭支持</option>
+                            <option value="other">🔧 其他支持</option>
+                        </select>
+                    </td>
+                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                        <div style="display: flex; gap: 5px; align-items: center;">
+                            <input type="text" placeholder="描述具体的支持内容" style="flex: 1; border: none; background: transparent; font-size: 0.9em;">
+                            <input type="text" placeholder="联系方式或链接" style="flex: 1; border: none; background: transparent; font-size: 0.9em;">
+                            <input type="file" style="display: none;" accept=".pdf,.doc,.docx,.jpg,.png,.gif">
+                            <button type="button" onclick="this.previousElementSibling.click()" style="background: none; border: none; color: #be185d; cursor: pointer;">📎</button>
+                        </div>
+                    </td>
+                    <td style="padding: 8px; text-align: center; border-bottom: 1px solid #e0e0e0;">
+                        <button type="button" onclick="removeResourceRow(this)" style="background: none; border: none; color: var(--danger); cursor: pointer;">🗑️</button>
+                    </td>
+                `;
+            }
+            
+            tbody.appendChild(newRow);
+        }
+
+        function removeResourceRow(button) {
+            const row = button.closest('tr');
+            const tbody = row.parentNode;
+            
+            // 确保至少保留一行
+            if (tbody.children.length > 1) {
+                row.remove();
+            } else {
+                alert('至少需要保留一行！');
+            }
+        }
+
+        // 收集资源数据的函数
+        function collectResourceData(tableId) {
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tbody tr');
+            const resources = [];
+            
+            rows.forEach(row => {
+                const select = row.querySelector('select');
+                const inputs = row.querySelectorAll('input[type="text"], input[type="url"]');
+                const fileInput = row.querySelector('input[type="file"]');
+                
+                if (inputs[0].value.trim() || inputs[1].value.trim()) {
+                    resources.push({
+                        type: select.value,
+                        typeText: select.selectedOptions[0].text,
+                        description: inputs[0].value.trim(),
+                        link: inputs[1].value.trim(),
+                        hasFile: fileInput.files.length > 0,
+                        fileName: fileInput.files.length > 0 ? fileInput.files[0].name : ''
+                    });
+                }
+            });
+            
+            return resources;
+        }
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html> 
